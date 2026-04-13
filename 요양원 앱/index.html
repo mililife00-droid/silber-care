@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silber-care 요양원 케어 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #2C5F8A;
+    --primary-light: #4A86B8;
+    --primary-dark: #1A3D5C;
+    --accent: #5BAD8F;
+    --accent-light: #7EC9A9;
+    --warn: #E8834A;
+    --danger: #D95B5B;
+    --bg: #F4F7FA;
+    --surface: #FFFFFF;
+    --surface2: #EEF2F7;
+    --text: #1E2D3D;
+    --text-sub: #5A7088;
+    --border: #D4DDE8;
+    --shadow: 0 2px 12px rgba(44,95,138,0.10);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* LOGIN */
+  #loginScreen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; background: linear-gradient(145deg, #1A3D5C 0%, #2C5F8A 50%, #3D7AB5 100%);
+    padding: 32px 24px;
+  }
+  .login-logo {
+    width: 80px; height: 80px; background: rgba(255,255,255,0.15);
+    border-radius: 24px; display: flex; align-items: center; justify-content: center;
+    font-size: 40px; margin-bottom: 16px; backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .login-title { color: #fff; font-size: 26px; font-weight: 700; font-family: 'Noto Serif KR', serif; }
+  .login-sub { color: rgba(255,255,255,0.65); font-size: 13px; margin-top: 6px; margin-bottom: 36px; }
+  .login-card {
+    background: rgba(255,255,255,0.10); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 20px;
+    padding: 28px 24px; width: 100%; max-width: 360px;
+  }
+  .login-card input {
+    width: 100%; padding: 14px 16px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.12);
+    color: #fff; font-size: 15px; font-family: 'Noto Sans KR', sans-serif;
+    margin-bottom: 12px; outline: none;
+  }
+  .login-card input::placeholder { color: rgba(255,255,255,0.5); }
+  .login-btn {
+    width: 100%; padding: 15px; background: #fff; color: var(--primary-dark);
+    border: none; border-radius: 10px; font-size: 16px; font-weight: 700;
+    cursor: pointer; margin-top: 4px; font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.2s;
+  }
+  .login-btn:hover { background: #EEF2F7; }
+  .login-hint { color: rgba(255,255,255,0.5); font-size: 12px; text-align: center; margin-top: 12px; }
+
+  /* HEADER */
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 20px; height: 60px; display: flex; align-items: center;
+    justify-content: space-between; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 8px rgba(44,95,138,0.08);
+  }
+  .header-logo { display: flex; align-items: center; gap: 10px; }
+  .header-logo-icon {
+    width: 36px; height: 36px; background: var(--primary);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-logo-text { font-size: 16px; font-weight: 700; color: var(--primary-dark); font-family: 'Noto Serif KR', serif; }
+  .header-logo-sub { font-size: 11px; color: var(--text-sub); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .header-user { font-size: 13px; color: var(--text-sub); display: flex; align-items: center; gap: 6px; }
+  .logout-btn {
+    padding: 6px 12px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; font-size: 12px; color: var(--text-sub); cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  /* MAIN */
+  main { max-width: 600px; margin: 0 auto; padding: 20px 16px; }
+
+  /* PAGE TITLES */
+  .page-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 16px; font-family: 'Noto Serif KR', serif; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface); border-radius: var(--radius); padding: 18px;
+    margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text-sub); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+  /* ALERT BANNER */
+  .alert-banner {
+    background: linear-gradient(135deg, #FFF5F0, #FFE8D6);
+    border: 1px solid #F5C8A8; border-radius: var(--radius); padding: 14px 16px;
+    margin-bottom: 14px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-banner .icon { font-size: 20px; flex-shrink: 0; }
+  .alert-text strong { font-size: 14px; color: var(--warn); display: block; }
+  .alert-text span { font-size: 12px; color: #8B5E3C; }
+
+  /* GREETING */
+  .greeting { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .greeting-sub { font-size: 13px; color: var(--text-sub); margin-bottom: 20px; }
+
+  /* STAT GRID */
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-item {
+    background: var(--surface); border-radius: 12px; padding: 16px;
+    border: 1px solid var(--border); box-shadow: var(--shadow); text-align: center;
+  }
+  .stat-num { font-size: 28px; font-weight: 700; color: var(--primary); font-family: 'Noto Serif KR', serif; }
+  .stat-label { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+  /* ALERT LIST */
+  .alert-list { display: flex; flex-direction: column; gap: 10px; }
+  .alert-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2);
+  }
+  .alert-item-avatar { font-size: 24px; flex-shrink: 0; }
+  .alert-item-info strong { font-size: 14px; font-weight: 600; }
+  .alert-item-info p { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .badge {
+    padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    flex-shrink: 0; margin-left: auto; align-self: flex-start;
+  }
+  .badge-warn { background: #FFF3CD; color: #896500; }
+  .badge-danger { background: #FDEAEA; color: var(--danger); }
+  .badge-ok { background: #E8F7F0; color: #2A7D5B; }
+  .badge-info { background: #E8F0FB; color: var(--primary); }
+
+  /* MONTHLY STATS */
+  .monthly-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .monthly-item { text-align: center; padding: 12px 8px; background: var(--surface2); border-radius: 10px; }
+  .monthly-num { font-size: 22px; font-weight: 700; color: var(--primary); }
+  .monthly-label { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .monthly-note { font-size: 12px; color: var(--accent); margin-top: 8px; font-weight: 500; text-align: center; }
+
+  /* CARE LOG FORM */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 13px; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; display: block; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 14px; font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text); background: var(--surface); outline: none;
+    transition: border 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary); }
+  .form-textarea { resize: vertical; min-height: 90px; }
+
+  .care-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .care-type-btn {
+    padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: var(--surface); text-align: center; cursor: pointer; transition: all 0.15s;
+    font-size: 12px; color: var(--text-sub); font-family: 'Noto Sans KR', sans-serif;
+  }
+  .care-type-btn.active { border-color: var(--primary); background: #EEF4FB; color: var(--primary); font-weight: 600; }
+  .care-type-btn span { display: block; font-size: 18px; margin-bottom: 4px; }
+
+  .vital-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+  .mood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mood-btn {
+    padding: 10px 4px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: var(--surface); text-align: center; cursor: pointer; transition: all 0.15s;
+    font-size: 11px; color: var(--text-sub); font-family: 'Noto Sans KR', sans-serif;
+  }
+  .mood-btn.active { border-color: var(--accent); background: #EDF7F2; color: var(--accent); font-weight: 600; }
+  .mood-btn span { display: block; font-size: 20px; margin-bottom: 3px; }
+
+  .photo-upload {
+    border: 2px dashed var(--border); border-radius: var(--radius-sm); padding: 24px;
+    text-align: center; cursor: pointer; transition: all 0.2s; background: var(--surface2);
+  }
+  .photo-upload:hover { border-color: var(--primary); background: #F0F6FF; }
+  .photo-upload p { font-size: 13px; color: var(--text-sub); margin-top: 8px; }
+
+  .photo-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .photo-preview img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-top: 1px solid var(--border);
+  }
+  .toggle-label { font-size: 14px; color: var(--text); font-weight: 500; }
+  .toggle { width: 44px; height: 24px; background: var(--border); border-radius: 12px; cursor: pointer; position: relative; transition: background 0.2s; }
+  .toggle.on { background: var(--accent); }
+  .toggle::after { content: ''; width: 18px; height: 18px; background: #fff; border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: left 0.2s; }
+  .toggle.on::after { left: 23px; }
+
+  .btn-primary {
+    width: 100%; padding: 15px; background: var(--primary); color: #fff;
+    border: none; border-radius: var(--radius-sm); font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  /* LOG LIST */
+  .log-list { display: flex; flex-direction: column; gap: 12px; }
+  .log-item { background: var(--surface); border-radius: var(--radius); padding: 16px; border: 1px solid var(--border); }
+  .log-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .log-name { font-weight: 600; font-size: 14px; }
+  .log-date { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .log-sent { font-size: 12px; color: var(--accent); display: flex; align-items: center; gap: 4px; }
+  .log-vitals { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .vital-chip { background: var(--surface2); padding: 4px 10px; border-radius: 20px; font-size: 12px; color: var(--text-sub); }
+  .log-content { font-size: 13px; color: var(--text); line-height: 1.7; }
+
+  /* PATIENT DETAIL */
+  .patient-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-radius: var(--radius); padding: 20px; margin-bottom: 14px; color: #fff;
+  }
+  .patient-header h2 { font-size: 20px; font-weight: 700; font-family: 'Noto Serif KR', serif; }
+  .patient-header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+  .patient-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .patient-stat { background: rgba(255,255,255,0.2); border-radius: 10px; padding: 10px; text-align: center; }
+  .patient-stat .val { font-size: 16px; font-weight: 700; }
+  .patient-stat .lbl { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+
+  /* NOTIFICATION */
+  .template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tmpl-btn {
+    padding: 12px 6px; border: 1.5px solid var(--border); border-radius: 10px;
+    background: var(--surface); text-align: center; cursor: pointer; transition: all 0.15s;
+    font-size: 11px; color: var(--text-sub); font-family: 'Noto Sans KR', sans-serif;
+  }
+  .tmpl-btn.active { border-color: var(--primary); background: #EEF4FB; color: var(--primary); font-weight: 600; }
+  .tmpl-btn span { display: block; font-size: 20px; margin-bottom: 4px; }
+
+  .preview-box {
+    background: linear-gradient(135deg, #EEF4FB, #F4F7FA);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+    margin-bottom: 14px;
+  }
+  .preview-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .preview-logo { width: 30px; height: 30px; background: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .preview-name { font-size: 13px; font-weight: 700; color: var(--primary-dark); }
+  .preview-body { font-size: 13px; color: var(--text); line-height: 1.7; }
+
+  .send-list { display: flex; flex-direction: column; gap: 10px; }
+  .send-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .send-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .send-icon.meal { background: #FFF5E5; }
+  .send-icon.health { background: #FFE8E8; }
+  .send-icon.activity { background: #E8F5F0; }
+  .send-info { flex: 1; }
+  .send-name { font-size: 13px; font-weight: 600; }
+  .send-preview { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .send-time { font-size: 11px; color: var(--text-sub); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .read-check { color: var(--accent); }
+
+  /* CONSULTATION */
+  .consult-list { display: flex; flex-direction: column; gap: 12px; }
+  .consult-item { background: var(--surface); border-radius: var(--radius); padding: 16px; border: 1px solid var(--border); display: flex; gap: 14px; align-items: flex-start; }
+  .consult-date { text-align: center; background: var(--primary); color: #fff; border-radius: 10px; padding: 8px 12px; min-width: 52px; flex-shrink: 0; }
+  .consult-date .month { font-size: 11px; opacity: 0.8; }
+  .consult-date .day { font-size: 24px; font-weight: 700; line-height: 1; }
+  .consult-detail { flex: 1; }
+  .consult-patient { font-size: 14px; font-weight: 600; }
+  .consult-guardian { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .consult-topic { font-size: 13px; color: var(--primary); margin-top: 6px; font-weight: 500; }
+  .consult-time { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+  .consult-status { align-self: flex-start; }
+
+  .faq-list { display: flex; flex-direction: column; gap: 10px; }
+  .faq-item { background: var(--surface2); border-radius: 10px; padding: 14px; border: 1px solid var(--border); }
+  .faq-q { font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 8px; }
+  .faq-a { font-size: 13px; color: var(--text); line-height: 1.7; }
+
+  .consult-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cs-item { background: var(--surface2); border-radius: 10px; padding: 12px; text-align: center; }
+  .cs-num { font-size: 20px; font-weight: 700; color: var(--primary); }
+  .cs-label { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+  /* BOTTOM NAV */
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+    border-top: 1px solid var(--border); display: flex; z-index: 100;
+    box-shadow: 0 -2px 12px rgba(44,95,138,0.08);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 4px; cursor: pointer; transition: all 0.15s;
+    border: none; background: none; font-family: 'Noto Sans KR', sans-serif;
+  }
+  .nav-item .nav-icon { font-size: 20px; margin-bottom: 2px; }
+  .nav-item .nav-label { font-size: 10px; color: var(--text-sub); }
+  .nav-item.active .nav-label { color: var(--primary); font-weight: 700; }
+  .nav-item.active .nav-icon { filter: none; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .modal {
+    background: var(--surface); border-radius: 20px 20px 0 0; padding: 24px 20px;
+    width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-close { width: 30px; height: 30px; background: var(--surface2); border: none; border-radius: 50%; cursor: pointer; font-size: 16px; }
+
+  /* SUCCESS TOAST */
+  .toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+    background: var(--primary-dark); color: #fff; padding: 12px 20px; border-radius: 30px;
+    font-size: 13px; z-index: 300; display: none; white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show { display: block; animation: fadeInOut 2.5s ease; }
+  @keyframes fadeInOut { 0%{opacity:0;transform:translateX(-50%) translateY(-8px)} 15%{opacity:1;transform:translateX(-50%) translateY(0)} 75%{opacity:1} 100%{opacity:0} }
+
+  /* SECTION LABEL */
+  .section-label { font-size: 13px; font-weight: 700; color: var(--text-sub); margin: 20px 0 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
+
+  .btn-outline {
+    padding: 8px 14px; background: transparent; border: 1px solid var(--primary);
+    color: var(--primary); border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-logo">🌸</div>
+  <div class="login-title">Silber-care</div>
+  <div class="login-sub">요양원 직원 케어 커뮤니케이션 시스템</div>
+  <div class="login-card">
+    <input type="text" id="loginId" placeholder="아이디" />
+    <input type="password" id="loginPw" placeholder="비밀번호" />
+    <button class="login-btn" onclick="doLogin()">로그인</button>
+    <div class="login-hint">데모: 아이디 staff01 / 비밀번호 1234</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header>
+    <div class="header-logo">
+      <div class="header-logo-icon">🌸</div>
+      <div>
+        <div class="header-logo-text">Silber-care</div>
+        <div class="header-logo-sub">보호자 케어 시스템</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-user">👤 직원</div>
+      <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <main id="mainContent"></main>
+
+  <nav>
+    <button class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">대시보드</span>
+    </button>
+    <button class="nav-item" onclick="showPage('carelog')" id="nav-carelog">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">케어일지</span>
+    </button>
+    <button class="nav-item" onclick="showPage('notify')" id="nav-notify">
+      <span class="nav-icon">📱</span>
+      <span class="nav-label">건강알림</span>
+    </button>
+    <button class="nav-item" onclick="showPage('consult')" id="nav-consult">
+      <span class="nav-icon">📞</span>
+      <span class="nav-label">상담관리</span>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: 상담 예약 -->
+<div class="modal-overlay hidden" id="consultModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📅 상담 예약</div>
+      <button class="modal-close" onclick="closeModal('consultModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">어르신</label>
+      <select class="form-select">
+        <option>김복순 (103호)</option>
+        <option>이석민 (201호)</option>
+        <option>박명자 (105호)</option>
+        <option>정한수 (302호)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">상담 날짜</label>
+      <input type="date" class="form-input" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">상담 시간</label>
+      <input type="time" class="form-input" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">상담 주제</label>
+      <select class="form-select">
+        <option>월간 정기 상담</option>
+        <option>건강 상태 상담</option>
+        <option>식사·영양 상담</option>
+        <option>낙상·사고 관련</option>
+        <option>입소·퇴소 상담</option>
+        <option>기타</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="showToast('📅 상담 예약이 등록되었습니다');closeModal('consultModal')">예약 확정 및 보호자 알림</button>
+  </div>
+</div>
+
+<!-- MODAL: 어르신 등록 -->
+<div class="modal-overlay hidden" id="patientModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👤 어르신 등록</div>
+      <button class="modal-close" onclick="closeModal('patientModal')">✕</button>
+    </div>
+    <div class="form-group"><label class="form-label">이름</label><input type="text" class="form-input" placeholder="홍길동" /></div>
+    <div class="form-group"><label class="form-label">호실</label><input type="text" class="form-input" placeholder="101호" /></div>
+    <div class="form-group"><label class="form-label">보호자 이름</label><input type="text" class="form-input" placeholder="홍길동 (아들)" /></div>
+    <div class="form-group"><label class="form-label">보호자 전화번호</label><input type="tel" class="form-input" placeholder="010-0000-0000" /></div>
+    <button class="btn-primary" onclick="showToast('✅ 어르신이 등록되었습니다');closeModal('patientModal')">등록 완료</button>
+  </div>
+</div>
+
+<!-- MODAL: 상세보기 -->
+<div class="modal-overlay hidden" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="detailModalTitle">김복순 어머님</div>
+      <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="patient-header">
+      <h2>👵 김복순 어머님</h2>
+      <p>103호 · 요양원 입소 127일째</p>
+      <p>보호자: 김민준 (장남)</p>
+      <div class="patient-stats">
+        <div class="patient-stat"><div class="val">😊</div><div class="lbl">오늘 기분 좋음</div></div>
+        <div class="patient-stat"><div class="val">70%</div><div class="lbl">식사량</div></div>
+        <div class="patient-stat"><div class="val">160/95</div><div class="lbl">혈압</div></div>
+      </div>
+    </div>
+    <div class="section-label">📅 케어 일지 기록</div>
+    <div class="log-list">
+      <div class="log-item">
+        <div class="log-header">
+          <div><div class="log-name">🍚 식사 케어</div><div class="log-date">2026년 4월 11일 오전 10:23</div></div>
+        </div>
+        <div class="log-content">오늘 아침 죽으로 식사하셨으며 70% 드셨습니다. 혈압이 다소 높아 간호사가 확인 중입니다. 기분은 보통이시고 TV를 즐겨 보셨습니다. 😊</div>
+      </div>
+      <div class="log-item">
+        <div class="log-header">
+          <div><div class="log-name">🧘 운동·활동</div><div class="log-date">2026년 4월 10일 오후 3:15</div></div>
+        </div>
+        <div class="log-content">오후 체조 프로그램에 참여하셨습니다. 오늘따라 기분이 좋으시다며 노래도 흥얼거리셨어요. 🎵</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- STATE ----
+let currentPage = 'dashboard';
+let selectedCareType = null;
+let selectedMood = null;
+let sendToGuardian = true;
+let selectedTemplate = null;
+let selectedPatient = '김복순 (103호)';
+
+function doLogin() {
+  const id = document.getElementById('loginId').value;
+  const pw = document.getElementById('loginPw').value;
+  if (id === 'staff01' && pw === '1234') {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').classList.remove('hidden');
+    showPage('dashboard');
+  } else {
+    showToast('❌ 아이디 또는 비밀번호를 확인해주세요');
+  }
+}
+document.getElementById('loginPw').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+function doLogout() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPw').value = '';
+}
+
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('nav-' + page).classList.add('active');
+  const content = document.getElementById('mainContent');
+  content.innerHTML = '';
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'carelog') renderCarelog();
+  else if (page === 'notify') renderNotify();
+  else if (page === 'consult') renderConsult();
+  window.scrollTo(0,0);
+}
+
+// ---- DASHBOARD ----
+function renderDashboard() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="greeting">좋은 아침이에요! 👋</div>
+    <div class="greeting-sub">오늘도 어르신들의 하루를 함께 합니다.</div>
+
+    <div class="alert-banner">
+      <div class="icon">⚠️</div>
+      <div class="alert-text">
+        <strong>오늘 미작성 케어 일지 3건</strong>
+        <span>김복순, 이순자, 박명자 어르신 — 오후 6시까지 작성 필요</span>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-item"><div class="stat-num">24</div><div class="stat-label">🏠 전체 입소 어르신</div></div>
+      <div class="stat-item"><div class="stat-num">18</div><div class="stat-label">📋 오늘 작성된 일지</div></div>
+      <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">📱 오늘 발송 알림</div></div>
+      <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">📞 이번 주 상담 예정</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔔 오늘 알림 필요 어르신</div>
+      <div class="alert-list">
+        <div class="alert-item" onclick="openDetail()">
+          <div class="alert-item-avatar">👵</div>
+          <div class="alert-item-info">
+            <strong>김복순 (103호)</strong>
+            <p>혈압 160/95 — 보호자 알림 필요</p>
+          </div>
+          <div class="badge badge-danger">요주의</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-item-avatar">👴</div>
+          <div class="alert-item-info">
+            <strong>이석민 (201호)</strong>
+            <p>식사량 30% — 보호자 확인 요청</p>
+          </div>
+          <div class="badge badge-warn">주의</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-item-avatar">👵</div>
+          <div class="alert-item-info">
+            <strong>박명자 (105호)</strong>
+            <p>운동 프로그램 참여 우수</p>
+          </div>
+          <div class="badge badge-ok">양호</div>
+        </div>
+        <div class="alert-item">
+          <div class="alert-item-avatar">👴</div>
+          <div class="alert-item-info">
+            <strong>정한수 (302호)</strong>
+            <p>정기 상담일 D-2</p>
+          </div>
+          <div class="badge badge-info">상담</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 이번 달 현황</div>
+      <div class="monthly-grid">
+        <div class="monthly-item"><div class="monthly-num">142</div><div class="monthly-label">발송 알림</div></div>
+        <div class="monthly-item"><div class="monthly-num">98%</div><div class="monthly-label">열람율</div></div>
+        <div class="monthly-item"><div class="monthly-num">2건</div><div class="monthly-label">접수 민원</div></div>
+      </div>
+      <div class="monthly-note">↓ 지난달 대비 민원 67% 감소</div>
+    </div>
+  `;
+}
+
+// ---- CARE LOG ----
+function renderCarelog() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-title">📋 케어 일지</div>
+
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">👤 어르신 선택</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select class="form-select" style="flex:1" onchange="selectedPatient=this.value">
+            <option>김복순 (103호)</option>
+            <option>이석민 (201호)</option>
+            <option>박명자 (105호)</option>
+            <option>정한수 (302호)</option>
+          </select>
+          <button class="btn-outline" onclick="openModal('patientModal')">+ 등록</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">📷 사진 첨부</label>
+        <div class="photo-upload" onclick="handlePhotoUpload()">
+          <div style="font-size:32px">📸</div>
+          <p>사진을 탭하여 추가하세요<br>식사 모습, 활동, 표정 등</p>
+        </div>
+        <div id="photoPreview" class="photo-preview"></div>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="showPhotos(event)" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">오늘 케어 유형</label>
+        <div class="care-type-grid" id="careTypeGrid">
+          <button class="care-type-btn" onclick="selectCareType(this,'식사 케어')"><span>🍚</span>식사 케어</button>
+          <button class="care-type-btn" onclick="selectCareType(this,'목욕·위생')"><span>🛁</span>목욕·위생</button>
+          <button class="care-type-btn" onclick="selectCareType(this,'운동·활동')"><span>🧘</span>운동·활동</button>
+          <button class="care-type-btn" onclick="selectCareType(this,'건강 체크')"><span>💊</span>건강 체크</button>
+          <button class="care-type-btn" onclick="selectCareType(this,'정서 지원')"><span>💙</span>정서 지원</button>
+          <button class="care-type-btn" onclick="selectCareType(this,'외출·산책')"><span>🌿</span>외출·산책</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">💊 바이탈 기록</label>
+        <div class="vital-grid">
+          <input type="number" class="form-input" placeholder="혈압 수축기" />
+          <input type="number" class="form-input" placeholder="혈압 이완기" />
+          <input type="number" class="form-input" placeholder="체온 (℃)" step="0.1" />
+          <input type="number" class="form-input" placeholder="식사량 (%)" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">📝 케어 내용 기록</label>
+        <textarea class="form-textarea" placeholder="오늘 어르신의 상태, 활동 내용, 특이사항을 기록해 주세요..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">😊 오늘 어르신 기분</label>
+        <div class="mood-grid">
+          <button class="mood-btn" onclick="selectMood(this,'😄')"><span>😄</span>아주 좋음</button>
+          <button class="mood-btn" onclick="selectMood(this,'🙂')"><span>🙂</span>좋음</button>
+          <button class="mood-btn" onclick="selectMood(this,'😐')"><span>😐</span>보통</button>
+          <button class="mood-btn" onclick="selectMood(this,'😔')"><span>😔</span>우울</button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">📱 보호자에게 케어 일지 즉시 전송</div>
+        <div class="toggle on" id="sendToggle" onclick="toggleSend()"></div>
+      </div>
+
+      <button class="btn-primary" style="margin-top:14px" onclick="saveCarelog()">💾 케어 일지 저장 및 전송</button>
+    </div>
+
+    <div class="section-label">📅 최근 작성 일지</div>
+    <div class="log-list">
+      <div class="log-item">
+        <div class="log-header">
+          <div>
+            <div class="log-name">👵 김복순 (103호)</div>
+            <div class="log-date">2026년 4월 11일 오전 10:23 · 식사 케어</div>
+          </div>
+          <div class="log-sent">✅ 전송됨</div>
+        </div>
+        <div class="log-vitals">
+          <span class="vital-chip">혈압 160/95</span>
+          <span class="vital-chip">체온 36.4℃</span>
+          <span class="vital-chip">식사량 70%</span>
+        </div>
+        <div class="log-content">오늘 아침 식사는 죽으로 드셨으며 70% 정도 드셨습니다. 혈압이 다소 높아 담당 간호사가 확인하였고, 오후에 재측정 예정입니다.</div>
+        <div style="font-size:12px;color:var(--accent);margin-top:8px;">📱 보호자(김민준) 전송 완료 · 10:25</div>
+      </div>
+      <div class="log-item">
+        <div class="log-header">
+          <div>
+            <div class="log-name">👴 이석민 (201호)</div>
+            <div class="log-date">2026년 4월 11일 오전 9:45 · 운동·활동</div>
+          </div>
+          <div class="log-sent">✅ 전송됨</div>
+        </div>
+        <div class="log-vitals">
+          <span class="vital-chip">혈압 130/82</span>
+          <span class="vital-chip">체온 36.6℃</span>
+          <span class="vital-chip">식사량 30%</span>
+        </div>
+        <div class="log-content">오전 체조 프로그램에 적극적으로 참여하셨습니다. 다만 점심 식사량이 30%로 감소하여 보호자에게 알림을 드렸습니다.</div>
+        <div style="font-size:12px;color:var(--accent);margin-top:8px;">📱 보호자(이지영) 전송 완료 · 9:47</div>
+      </div>
+    </div>
+  `;
+}
+
+// ---- NOTIFY ----
+function renderNotify() {
+  document.getElementById('mainContent').innerHTML = `
+    <div class="page-title">📱 건강 알림 발송</div>
+    <div style="font-size:13px;color:var(--text-sub);margin-bottom:16px;">보호자에게 알림 문자를 빠르게 발송하세요.</div>
+
+    <div class="card">
+      <div class="card-title">📋 알림 템플릿 선택</div>
+      <div class="template-grid">
+        <button class="tmpl-btn active" onclick="selectTemplate(this,'식사')"><span>🍚</span>식사 상태</button>
+        <button class="tmpl-btn" onclick="selectTemplate(this,'건강')"><span>💊</span>건강 이상</button>
+        <button class="tmpl-btn" onclick="selectTemplate(this,'활동')"><span>🧘</span>활동 소식</button>
+        <button class="tmpl-btn" onclick="selectTemplate(this,'낙상')"><span>⚠️</span>낙상·사고</button>
+        <button class="tmpl-btn" onclick="selectTemplate(this,'기분')"><span>😊</span>기분·정서</button>
+        <button class="tmpl-btn" onclick="selectTemplate(this,'상담')"><span>📞</span>상담 안내</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">어르신 선택</label>
+        <select class="form-select" onchange="updatePreview(this.value)">
+          <option>김복순 (103호)</option>
+          <option>이석민 (201호)</option>
+          <option>박명자 (105호)</option>
+          <option>정한수 (302호)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">알림 내용</label>
+        <textarea class="form-textarea" id="notifyContent" style="min-height:120px">안녕하세요, 보호자님. Silber-care 요양원입니다.
+오늘 김복순 어머님은 아침 식사를 잘 드셨습니다. 기분도 좋으시고 직원들과 즐겁게 대화 나누셨어요. 걱정하지 않으셔도 됩니다 😊
+궁금하신 점이 있으시면 언제든지 연락 주세요.
+☎ 031-000-0000 | Silber-care 요양원</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📱 보호자 수신 미리보기</div>
+      <div class="preview-box">
+        <div class="preview-header">
+          <div class="preview-logo">🌸</div>
+          <div class="preview-name">Silber-care 요양원</div>
+        </div>
+        <div class="preview-body" id="previewBody">안녕하세요, 보호자님. Silber-care 요양원입니다.<br>오늘 김복순 어머님은 아침 식사를 잘 드셨습니다. 기분도 좋으시고 직원들과 즐겁게 대화 나누셨어요. 걱정하지 않으셔도 됩니다 😊<br>궁금하신 점이 있으시면 언제든지 연락 주세요.<br>☎ 031-000-0000 | Silber-care 요양원</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-outline" onclick="showToast('💾 템플릿이 저장되었습니다')">템플릿 저장</button>
+        <button class="btn-primary" style="flex:1" onclick="sendNotify()">📤 알림 발송</button>
+      </div>
+    </div>
+
+    <div class="section-label">📜 오늘 발송 내역</div>
+    <div class="send-list">
+      <div class="send-item">
+        <div class="send-icon meal">🍚</div>
+        <div class="send-info">
+          <div class="send-name">이석민 — 이지영 (보호자)</div>
+          <div class="send-preview">오늘 점심 식사량이 30%로 감소하였습니다...</div>
+          <div class="send-time">오전 10:45 <span class="read-check">· 열람됨 ✓</span></div>
+        </div>
+      </div>
+      <div class="send-item">
+        <div class="send-icon health">💊</div>
+        <div class="send-info">
+          <div class="send-name">김복순 — 김민준 (보호자)</div>
+          <div class="send-preview">오늘 혈압이 160/95로 측정되어 안내드립니다...</div>
+          <div class="send-time">오전 10:26 <span class="read-check">· 열람됨 ✓</span></div>
+        </div>
+      </div>
+      <div class="send-item">
+        <div class="send-icon activity">😊</div>
+        <div class="send-info">
+          <div class="send-name">박명자 — 박수진 (보호자)</div>
+          <div class="send-preview">오늘 어머님이 오전 체조 프로그램에 적극적으로...</div>
+          <div class="send-time">오전 9:15 <span class="read-check">· 열람됨 ✓</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  // sync textarea → preview
+  document.getElementById('notifyContent').addEventListener('input', function() {
+    document.getElementById('previewBody').innerHTML = this.value.replace(/\n/g,'<br>');
+  });
+}
+
+// ---- CONSULT ----
+function renderConsult() {
+  document.getElementById('mainContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div class="page-title" style="margin-bottom:0">📞 보호자 상담</div>
+      <button class="btn-outline" onclick="openModal('consultModal')">+ 상담 예약</button>
+    </div>
+
+    <div class="section-label">📅 이번 주 상담 일정</div>
+    <div class="consult-list">
+      <div class="consult-item">
+        <div class="consult-date"><div class="month">4월</div><div class="day">12</div></div>
+        <div class="consult-detail">
+          <div class="consult-patient">👵 김복순 어머님</div>
+          <div class="consult-guardian">보호자: 김민준 (장남) · 010-xxxx-1234</div>
+          <div class="consult-topic">혈압 관리 상담</div>
+          <div class="consult-time">오후 2:00</div>
+        </div>
+        <div class="consult-status"><span class="badge badge-info">예정</span></div>
+      </div>
+      <div class="consult-item">
+        <div class="consult-date"><div class="month">4월</div><div class="day">13</div></div>
+        <div class="consult-detail">
+          <div class="consult-patient">👴 정한수 어르신</div>
+          <div class="consult-guardian">보호자: 정미선 (딸) · 010-xxxx-5678</div>
+          <div class="consult-topic">월간 정기 상담</div>
+          <div class="consult-time">오전 11:00</div>
+        </div>
+        <div class="consult-status"><span class="badge badge-warn">D-2</span></div>
+      </div>
+      <div class="consult-item">
+        <div class="consult-date"><div class="month">4월</div><div class="day">15</div></div>
+        <div class="consult-detail">
+          <div class="consult-patient">👵 최영순 어머님</div>
+          <div class="consult-guardian">보호자: 최종원 (아들) · 010-xxxx-9012</div>
+          <div class="consult-topic">입소 1개월 면담</div>
+          <div class="consult-time">오후 4:00</div>
+        </div>
+        <div class="consult-status"><span class="badge badge-ok">D-4</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">📝 상담 가이드 — 자주 묻는 질문</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">❓ "왜 우리 어머니가 낙상하셨나요?"</div>
+        <div class="faq-a">어르신의 안전을 최우선으로 하고 있습니다. 낙상 발생 즉시 보호자님께 연락드리며, 의료적 처치와 함께 재발 방지를 위한 환경 개선과 모니터링을 강화하고 있습니다.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">❓ "식사를 잘 드시나요?"</div>
+        <div class="faq-a">케어 일지 앱을 통해 매일 식사량, 기분, 활동 내용을 사진과 함께 보내드리고 있습니다. 최근 식사량은 평균 ○○%입니다.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">❓ "면회 왔더니 많이 야위셨던데요"</div>
+        <div class="faq-a">걱정해주셔서 감사합니다. 체중을 정기 측정하고 있으며 필요 시 영양 보충식을 추가로 제공하고 있습니다. 최근 체중 변화 데이터를 함께 확인해 드리겠습니다.</div>
+      </div>
+    </div>
+
+    <div class="section-label">📊 상담 통계 (최근 3개월)</div>
+    <div class="card">
+      <div class="consult-stats">
+        <div class="cs-item"><div class="cs-num">94%</div><div class="cs-label">정기 상담 이수율</div></div>
+        <div class="cs-item"><div class="cs-num">4.7</div><div class="cs-label">보호자 만족도</div></div>
+        <div class="cs-item"><div class="cs-num">-67%</div><div class="cs-label">민원 건수 감소</div></div>
+      </div>
+    </div>
+  `;
+}
+
+// ---- INTERACTIONS ----
+function selectCareType(el, type) {
+  document.querySelectorAll('.care-type-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedCareType = type;
+}
+function selectMood(el, mood) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedMood = mood;
+}
+function toggleSend() {
+  sendToGuardian = !sendToGuardian;
+  document.getElementById('sendToggle').classList.toggle('on', sendToGuardian);
+}
+function selectTemplate(el, type) {
+  document.querySelectorAll('.tmpl-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedTemplate = type;
+  const templates = {
+    '식사': '안녕하세요, 보호자님. Silber-care 요양원입니다.\n오늘 어르신께서 식사를 잘 하셨습니다. 식사량도 양호하고 기분도 좋으셨어요 😊\n궁금하신 점이 있으시면 언제든지 연락 주세요.\n☎ 031-000-0000 | Silber-care 요양원',
+    '건강': '안녕하세요, 보호자님. Silber-care 요양원입니다.\n오늘 어르신의 건강 상태에 변동이 있어 안내드립니다. 담당 간호사가 확인 중이며 필요 시 추가 조치를 취하겠습니다.\n☎ 031-000-0000 | Silber-care 요양원',
+    '활동': '안녕하세요, 보호자님. Silber-care 요양원입니다.\n오늘 어르신께서 오전 체조 프로그램에 적극적으로 참여하셨어요 🧘 기분이 매우 좋으셨습니다.\n☎ 031-000-0000 | Silber-care 요양원',
+    '낙상': '안녕하세요, 보호자님. Silber-care 요양원입니다.\n오늘 어르신께서 낙상하셨습니다. 즉시 처치하였으며 현재 안정적인 상태입니다. 자세한 내용은 전화드리겠습니다.\n☎ 031-000-0000 | Silber-care 요양원',
+    '기분': '안녕하세요, 보호자님. Silber-care 요양원입니다.\n오늘 어르신의 기분이 평소보다 좋으셔서 소식 전합니다 😄 직원들과 즐겁게 대화 나누셨어요.\n☎ 031-000-0000 | Silber-care 요양원',
+    '상담': '안녕하세요, 보호자님. Silber-care 요양원입니다.\n예정된 상담 일정을 안내드립니다. 편하신 시간에 방문 또는 전화 상담 가능합니다.\n☎ 031-000-0000 | Silber-care 요양원',
+  };
+  const ta = document.getElementById('notifyContent');
+  if (ta && templates[type]) {
+    ta.value = templates[type];
+    document.getElementById('previewBody').innerHTML = templates[type].replace(/\n/g,'<br>');
+  }
+}
+function sendNotify() {
+  showToast('📱 보호자에게 알림을 발송했습니다!');
+}
+function saveCarelog() {
+  showToast('✅ 케어 일지가 저장되었습니다' + (sendToGuardian ? ' · 보호자 전송 완료' : ''));
+}
+function handlePhotoUpload() {
+  document.getElementById('photoInput').click();
+}
+function showPhotos(event) {
+  const files = event.target.files;
+  const preview = document.getElementById('photoPreview');
+  preview.innerHTML = '';
+  Array.from(files).slice(0,3).forEach(file => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    preview.appendChild(img);
+  });
+}
+
+// ---- MODAL ----
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function openDetail() { openModal('detailModal'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) closeModal(m.id); });
+});
+
+// ---- TOAST ----
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('show');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
